@@ -1,5 +1,5 @@
 name: 发版
-# 推送 v 开头的标签（如 v0.5.0）时，自动建 Release 并附上单文件
+# 出现 v 开头的标签（如 v0.5.0）时，跑一遍测试，再把单文件附到 Release 上
 on:
   push: { tags: ['v*'] }
 permissions:
@@ -15,5 +15,8 @@ jobs:
       - run: npm test
       - name: 标签要和版本号一致
         run: test "$GITHUB_REF_NAME" = "v$(node skills/chat2word/scripts/chat2word.mjs --version)"
-      - run: gh release create "$GITHUB_REF_NAME" skills/chat2word/scripts/chat2word.mjs skills/chat2word/scripts/THIRD-PARTY-NOTICES.txt --generate-notes
+      - name: 附上单文件（在网页上点 Publish 建好的 Release 也适用）
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --generate-notes
+          gh release upload "$GITHUB_REF_NAME" skills/chat2word/scripts/chat2word.mjs skills/chat2word/scripts/THIRD-PARTY-NOTICES.txt --clobber
         env: { GH_TOKEN: "${{ github.token }}" }
