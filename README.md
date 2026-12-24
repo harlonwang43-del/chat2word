@@ -1,121 +1,140 @@
-<img src="assets/logo.svg" width="88" alt="">
+<img src="assets/logo.svg" width="96" alt="成章">
 
 # 成章 chat2word
 
-把你和 AI agent 的对话导出成**能直接交出去的 Word**，不是一堆 Markdown 符号。名字取自“出口成章”。
+和 AI 聊完，说一句“导成 Word”，就能拿到一份可以直接交出去的文档：有目录，有原图，公式能改，也没有满屏的 `**` 和 `#`。
+
+名字取自“出口成章”：话说完了，文章也就有了。
 
 [English](README.en.md)
 
 ![导出效果：带任务和问答两层目录，提问有底色，图片和公式都在](docs/preview.png)
 
-<sub>由仓库里的[虚构示例](samples/实验报告示例)导出，用 LibreOffice 渲染；Word 和 WPS 里字体会略有不同。</sub>
+<sub>这是用仓库里的[虚构示例](samples/实验报告示例)导出的，用 LibreOffice 截的图；在 Word 和 WPS 里打开，字体会略有不同。</sub>
 
-- **按任务分组**：长对话分成“任务 → 问答”两层，目录和每一问开头的“上一问 | 下一问”都能点着跳。
-- **图片放原图**：你上传的、AI 画的，都在原来的位置。
-- **公式能编辑**：LaTeX 转成 Word 自带的公式，不是截图。
-- **没有 Markdown 味**：零散的加粗、圆点、代码底色换成正常排版，表格是三线表，文字不改。想保留原样也可以。
-- **默认不删任何内容**：AI 只负责起标题和分组，碰不到正文。
+## 什么时候用得上
 
-适合要把过程给别人看的时候：交作业附 AI 使用记录、给导师或客户看工作过程、整理复习笔记。
+作业要附 AI 使用记录，想把整个过程拿给导师或客户看，或者期末想把问过的问题整理成笔记。这些时候，一份 Word 往往比一条聊天链接好用。
+
+- **聊得再长也不乱**：按“任务 → 问答”分成两层，目录和“上一问 | 下一问”都能点着跳。
+- **图片都在原位**：你上传的、AI 画的，都放原图。
+- **公式是真公式**：LaTeX 会变成 Word 自带的公式，点进去就能改。
+- **看着像人写的文档**：零散的加粗和圆点换成正常排版，表格用三线表，你们说过的话一个字不改。喜欢原来的样子，也可以保留。
+- **不会偷偷删东西**：AI 只帮忙起标题、分任务，碰不到正文。
 
 ## 安装
 
-需要 [Node.js](https://nodejs.org) 22.20 以上（`node -v` 可以看版本）和 [git](https://git-scm.com)。在终端里运行，按提示选你用的 agent：
+先准备好 [Node.js](https://nodejs.org)（22.20 以上，`node -v` 可以看版本）和 [git](https://git-scm.com)，然后在终端里粘贴这一行，用空格勾选你在用的 agent，回车就装好了：
 
 ```bash
 npx skills add harlonwang43-del/chat2word -g
 ```
 
-也可以直接对 agent 说：“帮我安装这个 skill：https://github.com/harlonwang43-del/chat2word”。装完新开一个对话就能用，更新是 `npx skills update`，卸载是 `npx skills remove chat2word -g`。
+不想碰终端的话，直接跟你的 agent 说：“帮我安装这个 skill：https://github.com/harlonwang43-del/chat2word”。
 
-| agent | 情况 |
+以后想更新，运行 `npx skills update`；想卸载，运行 `npx skills remove chat2word -g`。
+
+| agent | 目前的情况 |
 |---|---|
-| **Antigravity** | 能自动找到“当前对话”和“上一个对话”，测得最多 |
-| **Claude Code** | 能读会话记录，真实记录测得还不多 |
-| **Codex** | 按公开格式支持，还没用真实记录测过 |
+| **Antigravity** | 测得最多，能自己找到“当前对话”和“上一个对话” |
+| **Claude Code** | 能用，真实对话还测得不多 |
+| **Codex** | 按公开格式做了支持，还没用真实对话测过，很想听听你的反馈 |
 
 <details>
-<summary>没有 git、Node.js 版本不够，或者上面的命令连不上（仅 Antigravity）</summary>
+<summary>没有 git、Node.js 版本不够，或者命令连不上？（Antigravity 用户看这里）</summary>
 
-从 [Releases](https://github.com/harlonwang43-del/chat2word/releases/latest) 下载 `chat2word.mjs` 这一个文件，Node.js 20 以上就能运行：
+从 [Releases](https://github.com/harlonwang43-del/chat2word/releases/latest) 下载 `chat2word.mjs` 这一个文件，有 Node.js 20 以上就能装：
 
 ```bash
 node chat2word.mjs setup
 ```
 
-然后重启 Antigravity。它会把程序放到 `~/.chat2word/`，在 `~/.gemini/config/` 里加上 `chat2word` 的 MCP 配置和技能说明，别的配置不动，改之前先备份。把 `setup` 换成 `uninstall` 会撤销这些改动。
+然后重启 Antigravity。它会把程序放到 `~/.chat2word/`，再在 `~/.gemini/config/` 里加上自己的 MCP 配置和技能说明。你原有的配置不会动，改之前也会先备份。哪天不想要了，把 `setup` 换成 `uninstall`，这些改动会全部撤销。
 </details>
 
-## 使用
+## 怎么用
 
-**新开一个对话**，说：
+**新开一个对话**，像平时那样说就行：
 
 > 把上一个对话导成 Word，按任务分好组
 
-想要指定的，说清是哪段就行，比如“把问死锁的那段对话导成 Word”。不满意可以接着改：“第 5 问开始才是新任务”“不要每问分页”“压缩一下图片”。
+想导更早的，告诉它是哪段，比如“把问死锁的那段对话导成 Word”。
 
-**为什么要新开对话？** AI 每走一步都会把当前对话从头重读一遍。在一段很长的对话里直接说“导成 Word”，花的主要是重读历史的额度。
+拿到之后不满意，接着说就好：“第 5 问开始才是新任务”“不要每问分页”“用问答式，我要拿来复习”。
 
-不想花额度，可以从 [Releases](https://github.com/harlonwang43-del/chat2word/releases/latest) 下载 `chat2word.mjs`，自己用命令行导。标题自动取，不分任务：
+> **为什么要新开对话？** AI 每走一步，都会把当前对话从头重读一遍。对话很长的时候，直接在里面导出，额度大多花在重读上，新开一个能省下不少。
+
+一点额度都不想花，也有办法：从 [Releases](https://github.com/harlonwang43-del/chat2word/releases/latest) 下载 `chat2word.mjs`，自己在命令行里导。标题会自动取，只是不分任务。
 
 ```bash
-node chat2word.mjs antigravity                              # 列出最近的 Antigravity 对话
+node chat2word.mjs antigravity                              # 看看最近有哪些 Antigravity 对话
 node chat2word.mjs antigravity:latest -o 今天的工作.docx      # 导出最近一段
 node chat2word.mjs 会话记录.jsonl -o 今天的工作.docx          # 导出某个记录文件
 ```
 
-## 版式和格式
+## 选一个喜欢的样子
 
-| 版式 | 适合 | 做法 |
+| 版式 | 适合 | 长什么样 |
 |---|---|---|
-| `transcript` 记录式（默认） | 工作记录、存档 | 双方的话都在，有时间，提问有底色 |
-| `qa` 问答式 | 复习、笔记 | 问题是标题，下面是回答 |
-| `article` 文章式 | 单篇成稿 | 只留回答，来源统一放文末 |
+| **记录式**（默认） | 工作记录、存档 | 两边说的话都在，带时间，提问有底色 |
+| **问答式** | 复习、笔记 | 问题当标题，下面是回答 |
+| **文章式** | 单篇成稿 | 只留回答，来源统一放到文末 |
 
-| 格式 | 做法 |
+| 格式 | 长什么样 |
 |---|---|
-| `document` 文档风格（默认） | 正常的 Word 排版：首行缩进、三线表，去掉标题首尾的表情 |
-| `markdown` 保留原格式 | 圆点、加粗、引用竖线照旧 |
+| **文档风格**（默认） | 正常的 Word 排版：首行缩进、三线表，去掉标题首尾的表情 |
+| **保留原格式** | 圆点、加粗、引用竖线都照旧 |
 
-在对话里直接说“用问答式”“保留原格式”，或者用命令行的 `-l`、`-s`。全部选项见 `--help`。
+直接跟 AI 说“用问答式”“保留原格式”就行。用命令行的话，对应的选项是 `-l` 和 `-s`，完整说明见 `--help`。
 
-## 其他来源
+## 你可能会问
 
-- **支持 MCP 的 agent**：运行 `node chat2word.mjs mcp-config`，把打印的配置加进去，再告诉它会话记录文件的路径。
-- **网页对话**：还不能自动读取。可以整理成下面的文本再导：
+**目录点了没反应？** Word 和 WPS 默认要按住 Ctrl 再点。我更推荐打开侧边目录：**视图 → 导航窗格**，单击就能跳。
+
+**目录里没有页码？** 右键目录，选“更新域”就有了。
+
+**我的对话会被上传吗？** 成章自己不上传任何内容，读取和转换都在你的电脑上完成。有三件事需要你知道：
+
+- 让 AI 分任务、起标题时，它要看每一问的提问和回答摘要，这些会像平时聊天一样发给你在用的那个 AI。介意的话，可以用上面的命令行导出。
+- 对话里引用了网上的图片，导出时会去下载那张图。
+- `npx skills` 是第三方的安装工具，它会匿名统计安装量。
+
+**发给别人之前要检查什么？** 对话里有的，文档里都会有，包括你随口说的话和提到的文件路径。发出去之前，记得自己翻一遍。
+
+**提示“原始记录缺少开头”？** 有些对话的日志本身就没存下前面的部分，这个没法补，只能在文档里注明。
+
+**提示没装图片组件？** 压缩图片、转换 webp 要用到它。让 AI 运行 `image-tool` 装上就好，不装也不影响别的功能。
+
+**有什么是放不进去的？** 对话里嵌的交互网页只能写明文件名，Mermaid 图目前会保留成代码。
+
+## 用的是别的工具？
+
+- **其他支持 MCP 的 agent**：运行 `node chat2word.mjs mcp-config`，把打印出来的配置加进去，再告诉它会话记录文件在哪。
+- **网页版对话**：还不能自动读取。可以先整理成这样的文本再导：
 
   ```
   用户：什么是死锁？
   AI：……
   ```
-- 也接受 JSON 消息数组（OpenAI、Anthropic、Gemini 的写法都行）和普通 Markdown。
+- JSON 消息数组（OpenAI、Anthropic、Gemini 的写法都行）和普通 Markdown 也可以直接导。
 
-需要哪个，请[提 issue](https://github.com/harlonwang43-del/chat2word/issues)，按需要的人多少来做。
+想要哪个工具的支持，来[提个 issue](https://github.com/harlonwang43-del/chat2word/issues) 吧，要的人多就先做。
 
-## 常见问题
+## 一起完善
 
-**目录点了没反应？** Word 和 WPS 默认要按住 Ctrl 再点。更方便的是侧边目录：**视图 → 导航窗格**，单击就跳。
+导出的文档哪里不对劲，欢迎[告诉我](https://github.com/harlonwang43-del/chat2word/issues)，附上一小段能重现问题的原文就更好了（有隐私的话记得先打码）。如果它帮你省了事，点个 Star，也能让更多人看到它。
 
-**目录没有页码？** 右键目录，选“更新域”。
-
-**对话会上传到哪里吗？** 本工具不上传任何内容，读取和转换都在本机完成。但让 AI 分组、起标题时，它需要看到每一问的提问和回答摘要，这些会像平时聊天一样发给你正在用的那个 AI 服务；不想这样就用命令行导出。会联网的还有两处：对话里引用了网络图片时，导出会去下载那张图；`npx skills` 是第三方工具，它会匿名统计安装量。
-
-**发给别人之前要注意什么？** 对话里原本有的内容都会在文档里，包括你说过的话和提到的文件路径，发之前请自己看一遍。
-
-**文档说“原始记录缺少开头”？** 有些对话的日志本身就没有前面的部分，工具读不到，只能注明。
-
-**提示没装图片组件？** 压缩图片、转换 webp 要用一个单独的组件，让 AI 运行 `image-tool` 补装就行，不装不影响其他功能。
-
-**放不进去的内容？** 对话里嵌的交互网页会写明文件名；Mermaid 图目前保留为代码。
-
-## 参与开发
+想改代码的话：
 
 ```bash
 npm install
 npm test          # 会先打包，再跑全部测试
 ```
 
-改完请连同 `skills/` 一起提交，里面有打包好的程序，安装用的就是它。
+提交时请带上 `skills/` 里打包好的程序，安装用的就是它。
+
+<details>
+<summary>代码都在哪</summary>
 
 ```
 src/conversation.js  各种输入 → 统一的对话格式
@@ -129,9 +148,10 @@ src/mcp.js           MCP 服务
 src/setup.js         单文件的安装和卸载
 skills/chat2word/    给 agent 的说明和打包好的程序
 ```
+</details>
 
 ## 协议
 
-[MIT](LICENSE)。打包进程序的第三方代码见 [THIRD-PARTY-NOTICES](skills/chat2word/scripts/THIRD-PARTY-NOTICES.txt)。
+[MIT](LICENSE)，随便用，随便改。打包进来的第三方代码见 [THIRD-PARTY-NOTICES](skills/chat2word/scripts/THIRD-PARTY-NOTICES.txt)，图标里的“章”字来自[马善政楷书](https://fonts.google.com/specimen/Ma+Shan+Zheng)（OFL 协议）。
 
-本项目与 Google、Anthropic、OpenAI、Microsoft、金山办公无关，提到的产品名归各自所有者。
+成章是独立的个人项目，与 Google、Anthropic、OpenAI、Microsoft、金山办公没有关系，文中的产品名归各自的所有者。

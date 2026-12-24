@@ -1,8 +1,10 @@
-<img src="assets/logo.svg" width="88" alt="">
+<img src="assets/logo.svg" width="96" alt="Chengzhang">
 
 # 成章 chat2word
 
-Export your AI agent conversations to a Word document you can actually hand to someone, with no Markdown debris.
+Finished talking to your AI? Say "export it to Word" and get a document you can hand straight to someone: a clickable table of contents, the original images, editable formulas, and no stray `**` or `#`.
+
+The Chinese name, 成章 (chéngzhāng), comes from an idiom for people whose words come out as finished prose.
 
 [中文](README.md)
 
@@ -18,7 +20,7 @@ Labels inside the document ("目录", "上一问", …) are currently in Chinese
 
 ## Install
 
-Needs Node.js 22.20+ and git. Run this and pick your agent (Antigravity, Claude Code, Codex, …):
+Needs Node.js 22.20+ and git. Paste this into a terminal and pick your agent (Antigravity, Claude Code, Codex, …):
 
 ```bash
 npx skills add harlonwang43-del/chat2word -g
@@ -32,4 +34,6 @@ Antigravity is the best tested: it finds the current and previous conversation b
 
 Without git, or with Node.js 20, download `chat2word.mjs` from [Releases](https://github.com/harlonwang43-del/chat2word/releases/latest) and run `node chat2word.mjs setup` (Antigravity only; `uninstall` reverts it). For other MCP-capable agents, `node chat2word.mjs mcp-config` prints the server entry.
 
-MIT licensed. Not affiliated with Google, Anthropic, OpenAI or Microsoft.
+If something looks off in your document, please [open an issue](https://github.com/harlonwang43-del/chat2word/issues). Feedback from Codex users is especially welcome.
+
+MIT licensed. The character in the logo comes from [Ma Shan Zheng](https://fonts.google.com/specimen/Ma+Shan+Zheng) (OFL). Not affiliated with Google, Anthropic, OpenAI or Microsoft.
