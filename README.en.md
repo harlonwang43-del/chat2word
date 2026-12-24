@@ -36,4 +36,4 @@ Without git, or with Node.js 20, download `chat2word.mjs` from [Releases](https:
 
 If something looks off in your document, please [open an issue](https://github.com/harlonwang43-del/chat2word/issues). Feedback from Codex users is especially welcome.
 
-MIT licensed. The character in the logo comes from [Ma Shan Zheng](https://fonts.google.com/specimen/Ma+Shan+Zheng) (OFL). Not affiliated with Google, Anthropic, OpenAI or Microsoft.
+MIT licensed. Not affiliated with Google, Anthropic, OpenAI or Microsoft.

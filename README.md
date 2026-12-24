@@ -4,8 +4,6 @@
 
 和 AI 聊完，说一句“导成 Word”，就能拿到一份可以直接交出去的文档：有目录，有原图，公式能改，也没有满屏的 `**` 和 `#`。
 
-名字取自“出口成章”：话说完了，文章也就有了。
-
 [English](README.en.md)
 
 ![导出效果：带任务和问答两层目录，提问有底色，图片和公式都在](docs/preview.png)
@@ -152,6 +150,6 @@ skills/chat2word/    给 agent 的说明和打包好的程序
 
 ## 协议
 
-[MIT](LICENSE)，随便用，随便改。打包进来的第三方代码见 [THIRD-PARTY-NOTICES](skills/chat2word/scripts/THIRD-PARTY-NOTICES.txt)，图标里的“章”字来自[马善政楷书](https://fonts.google.com/specimen/Ma+Shan+Zheng)（OFL 协议）。
+[MIT](LICENSE)，随便用，随便改。打包进来的第三方代码见 [THIRD-PARTY-NOTICES](skills/chat2word/scripts/THIRD-PARTY-NOTICES.txt)。
 
 成章是独立的个人项目，与 Google、Anthropic、OpenAI、Microsoft、金山办公没有关系，文中的产品名归各自的所有者。
