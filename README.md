@@ -20,7 +20,7 @@
 
 ## 安装
 
-需要 [Node.js](https://nodejs.org) 20 以上和 [git](https://git-scm.com)。在终端里运行，按提示选你用的 agent：
+需要 [Node.js](https://nodejs.org) 22.20 以上（`node -v` 可以看版本）和 [git](https://git-scm.com)。在终端里运行，按提示选你用的 agent：
 
 ```bash
 npx skills add harlonwang43-del/chat2word -g
@@ -35,9 +35,9 @@ npx skills add harlonwang43-del/chat2word -g
 | **Codex** | 按公开格式支持，还没用真实记录测过 |
 
 <details>
-<summary>没有 git，或者上面的命令连不上（仅 Antigravity）</summary>
+<summary>没有 git、Node.js 版本不够，或者上面的命令连不上（仅 Antigravity）</summary>
 
-从 [Releases](https://github.com/harlonwang43-del/chat2word/releases/latest) 下载 `chat2word.mjs` 这一个文件，运行：
+从 [Releases](https://github.com/harlonwang43-del/chat2word/releases/latest) 下载 `chat2word.mjs` 这一个文件，Node.js 20 以上就能运行：
 
 ```bash
 node chat2word.mjs setup

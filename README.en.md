@@ -18,7 +18,7 @@ Labels inside the document ("目录", "上一问", …) are currently in Chinese
 
 ## Install
 
-Needs Node.js 20+ and git. Run this and pick your agent (Antigravity, Claude Code, Codex, …):
+Needs Node.js 22.20+ and git. Run this and pick your agent (Antigravity, Claude Code, Codex, …):
 
 ```bash
 npx skills add harlonwang43-del/chat2word -g
@@ -30,6 +30,6 @@ Then open a **new** conversation and say:
 
 Antigravity is the best tested: it finds the current and previous conversation by itself. Claude Code logs work but have seen less testing, and Codex logs are supported from the public format only.
 
-Without git, download `chat2word.mjs` from [Releases](https://github.com/harlonwang43-del/chat2word/releases/latest) and run `node chat2word.mjs setup` (Antigravity only; `uninstall` reverts it). For other MCP-capable agents, `node chat2word.mjs mcp-config` prints the server entry.
+Without git, or with Node.js 20, download `chat2word.mjs` from [Releases](https://github.com/harlonwang43-del/chat2word/releases/latest) and run `node chat2word.mjs setup` (Antigravity only; `uninstall` reverts it). For other MCP-capable agents, `node chat2word.mjs mcp-config` prints the server entry.
 
 MIT licensed. Not affiliated with Google, Anthropic, OpenAI or Microsoft.

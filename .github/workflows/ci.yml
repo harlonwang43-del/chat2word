@@ -22,6 +22,7 @@ jobs:
         if: matrix.os == 'ubuntu-latest'
         run: git diff --exit-code -- skills
       - name: 按 README 的方式装一遍再导出
+        if: matrix.node >= 24 # 安装工具 skills 要求 Node 22.20 以上
         shell: bash
         run: |
           npx -y skills@1.12.2 add . -g -y -a antigravity claude-code codex --no-telemetry
