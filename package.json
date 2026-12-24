@@ -1,0 +1,46 @@
+{
+  "name": "chat2word",
+  "version": "0.5.0",
+  "description": "成章：把 AI agent 的对话导出成排版好的 Word：按任务分组、可跳转目录、原图、可编辑公式",
+  "license": "MIT",
+  "type": "module",
+  "keywords": [
+    "antigravity",
+    "mcp",
+    "docx",
+    "word",
+    "export",
+    "conversation",
+    "claude-code"
+  ],
+  "bin": {
+    "chat2word": "skills/chat2word/scripts/chat2word.mjs"
+  },
+  "files": [
+    "skills",
+    "README.en.md"
+  ],
+  "scripts": {
+    "bundle": "node scripts/build.mjs",
+    "test": "node scripts/build.mjs && node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "docx": "^9.19.0",
+    "fflate": "^0.8.4",
+    "markdown-it": "^15.2.0",
+    "temml": "^0.14.1",
+    "zod": "^4.6.7",
+    "esbuild": "0.28.2",
+    "sharp": "0.35.6"
+  },
+  "homepage": "https://github.com/harlonwang43-del/chat2word#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/harlonwang43-del/chat2word.git"
+  },
+  "bugs": "https://github.com/harlonwang43-del/chat2word/issues"
+}

@@ -1,0 +1,3 @@
+* text=auto eol=lf
+*.png binary
+skills/chat2word/scripts/** linguist-generated=true

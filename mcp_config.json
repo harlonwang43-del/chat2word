@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "chat2word": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/skills/chat2word/scripts/chat2word.mjs",
+        "mcp"
+      ]
+    }
+  }
+}

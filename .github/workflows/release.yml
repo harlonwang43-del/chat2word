@@ -1,0 +1,19 @@
+name: 发版
+# 推送 v 开头的标签（如 v0.5.0）时，自动建 Release 并附上单文件
+on:
+  push: { tags: ['v*'] }
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - run: npm ci
+      - run: npm test
+      - name: 标签要和版本号一致
+        run: test "$GITHUB_REF_NAME" = "v$(node skills/chat2word/scripts/chat2word.mjs --version)"
+      - run: gh release create "$GITHUB_REF_NAME" skills/chat2word/scripts/chat2word.mjs skills/chat2word/scripts/THIRD-PARTY-NOTICES.txt --generate-notes
+        env: { GH_TOKEN: "${{ github.token }}" }

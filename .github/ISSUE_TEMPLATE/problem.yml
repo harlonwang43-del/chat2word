@@ -1,0 +1,13 @@
+name: 导出有问题
+description: 装不上、导不出来，或者导出的 Word 不对
+body:
+  - type: textarea
+    id: what
+    attributes: { label: 哪里不对, description: 贴上报错原文或截图。对话里有隐私的话，请先打码 }
+    validations: { required: true }
+  - type: input
+    id: env
+    attributes: { label: 环境, placeholder: "Windows 11 / Antigravity 2.41 / WPS / chat2word 0.5.0" }
+  - type: textarea
+    id: sample
+    attributes: { label: 能重现问题的一小段原文（可选）, render: markdown }

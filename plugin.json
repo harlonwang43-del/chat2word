@@ -1,0 +1,25 @@
+{
+  "name": "chat2word",
+  "displayName": "成章",
+  "version": "0.5.0",
+  "description": "把 AI 对话导出成能直接交出去的 Word：按任务分组，带目录、原图和可编辑公式。Export agent conversations to Word.",
+  "author": {
+    "name": "chat2word contributors"
+  },
+  "logo": "./assets/logo.svg",
+  "license": "MIT",
+  "keywords": [
+    "word",
+    "docx",
+    "export",
+    "conversation",
+    "chat history",
+    "导出",
+    "对话"
+  ],
+  "suggestedPrompts": [
+    "把上一个对话导成 Word，按任务分好组"
+  ],
+  "homepage": "https://github.com/harlonwang43-del/chat2word",
+  "repository": "https://github.com/harlonwang43-del/chat2word"
+}
