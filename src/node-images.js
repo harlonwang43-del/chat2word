@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { inspectImage, WORD_TYPES } from './image.js';
+import { dshHome } from './sessions.js';
 
 const MAX_BYTES = 40 * 1024 * 1024;
 const PRIVATE_HOST = /^(localhost|.*\.local|0\.|10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|\[)/i;
@@ -36,7 +37,8 @@ export function createImageReader({ baseDir = process.cwd(), remote = true } = {
       if (!remote) throw new Error('没有下载网络图片');
       return download(src).catch((err) => { throw new Error(err.name === 'TimeoutError' ? '下载超时' : err.message === 'fetch failed' ? '连不上图片所在的网站' : err.message); });
     }
-    for (const file of candidates(src, baseDir)) {
+    const stored = /^dsh:sha256:([0-9a-f]{64})$/.exec(src); // DeepSeek Harness 按内容的哈希存图片
+    for (const file of stored ? [path.join(dshHome(), 'attachments', 'v1', 'objects', stored[1].slice(0, 2), stored[1])] : candidates(src, baseDir)) {
       const info = await stat(file).catch(() => null);
       if (!info?.isFile()) continue;
       if (info.size > MAX_BYTES) throw new Error('图片超过 40 MB');

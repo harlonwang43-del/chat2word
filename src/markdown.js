@@ -128,7 +128,7 @@ State.prototype.scanDelims = function (start, canSplitWord) {
   if (!WIDE.test(prev) && !WIDE.test(next)) return r;
   const gap = (c) => /\s/.test(c);
   const edge = (c) => gap(c) || PUNCT.test(c) || WIDE.test(c);
-  return { ...r, can_open: !gap(next) && (!PUNCT.test(next) || edge(prev)), can_close: !gap(prev) && (!PUNCT.test(prev) || edge(next)) };
+  return { ...r, can_open: !gap(next) && (!PUNCT.test(next) || edge(prev) || WIDE.test(next)), can_close: !gap(prev) && (!PUNCT.test(prev) || edge(next) || WIDE.test(prev)) };
 };
 
 let keepBreaks = false; // 用户粘贴的内容保留换行

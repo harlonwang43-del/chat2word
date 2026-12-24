@@ -238,8 +238,8 @@ export function imageSources(blocks) {
   const walk = (x) => {
     if (Array.isArray(x)) x.forEach(walk);
     else if (x && typeof x === 'object') {
-      if (x.type === 'images') found.push(...x.items.map((i) => i.src));
-      else if (x.type === 'image') found.push(x.src);
+      if (x.type === 'images') found.push(...x.items);
+      else if (x.type === 'image') found.push(x);
       else Object.values(x).forEach(walk);
     }
   };

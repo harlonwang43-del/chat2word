@@ -20,7 +20,7 @@ Labels inside the document ("目录", "上一问", …) are currently in Chinese
 
 ## Install
 
-Needs Node.js 22.20+ and git. Paste this into a terminal and pick your agent (Antigravity, Claude Code, Codex, …):
+Needs Node.js 22.20+ and git. Paste this into a terminal and pick your agent (Codex, Antigravity, Claude Code, …):
 
 ```bash
 npx skills add harlonwang43-del/chat2word -g
@@ -30,10 +30,10 @@ Then open a **new** conversation and say:
 
 > Export the previous conversation to Word, grouped by task.
 
-Antigravity is the best tested: it finds the current and previous conversation by itself. Claude Code logs work but have seen less testing, and Codex logs are supported from the public format only.
+It finds the current and previous conversation by itself in Antigravity, Codex, Claude Code, WorkBuddy / CodeBuddy and DeepSeek Harness. Antigravity and Codex are the best tested, on dozens of real conversations each; the others have seen less real use. DeepSeek Harness reads `~/.agents/skills`, so the copy installed for Codex works there too. For WorkBuddy, copy the `skills/chat2word` folder to `~/.workbuddy/skills/`.
 
 Without git, or with Node.js 20, download `chat2word.mjs` from [Releases](https://github.com/harlonwang43-del/chat2word/releases/latest) and run `node chat2word.mjs setup` (Antigravity only; `uninstall` reverts it). For other MCP-capable agents, `node chat2word.mjs mcp-config` prints the server entry.
 
-If something looks off in your document, please [open an issue](https://github.com/harlonwang43-del/chat2word/issues). Feedback from Codex users is especially welcome.
+If something looks off in your document, please [open an issue](https://github.com/harlonwang43-del/chat2word/issues). Feedback from DeepSeek Harness and WorkBuddy users is especially welcome.
 
-MIT licensed. Not affiliated with Google, Anthropic, OpenAI or Microsoft.
+MIT licensed. Not affiliated with Google, Anthropic, OpenAI, Tencent, DeepSeek or Microsoft.

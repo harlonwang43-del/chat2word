@@ -6,7 +6,7 @@ const ROLES = { user: 'user', human: 'user', assistant: 'assistant', ai: 'assist
 const TOOL_USE = /^(tool_use|function_call|custom_tool_call|local_shell_call)$/;
 
 /** 各家 harness 塞进用户消息里的系统内容，不是用户写的 */
-const HARNESS_TAGS = /<(system-reminder|command-name|command-message|command-args|local-command-stdout|local-command-caveat|environment_context)>[\s\S]*?<\/\1>/g;
+const HARNESS_TAGS = /<(system-reminder|command-name|command-message|command-args|local-command-stdout|local-command-caveat|environment_context|user_instructions|turn_aborted|in-app-browser-context|current_time|manually_attached_skills)(?: [^>\n]*)?>[\s\S]*?<\/\1>/g;
 
 const baseName = (p) => String(p).split(/[\\/]/).pop();
 const isImage = (mime) => /^image\//.test(mime || '');
@@ -18,13 +18,16 @@ function readContent(content) {
   for (const b of Array.isArray(content) ? content : []) {
     if (typeof b === 'string') out.texts.push(b);
     else if (!b) continue;
-    else if (['text', 'input_text', 'output_text'].includes(b.type) || (b.type === undefined && typeof b.text === 'string')) out.texts.push(b.text || '');
+    else if (['text', 'input_text', 'output_text'].includes(b.type) || (b.type === undefined && typeof b.text === 'string') || b.type === 'Text') out.texts.push(b.text || '');
     else if (b.type === 'image' && b.source) out.images.push({ src: b.source.type === 'base64' ? `data:${b.source.media_type};base64,${b.source.data}` : b.source.url }); // Anthropic
     else if (b.type === 'image_url' || b.type === 'input_image') out.images.push({ src: b.image_url?.url ?? b.image_url }); // OpenAI
-    else if (b.type === 'image' && (b.url || b.path)) out.images.push({ src: b.url || b.path, alt: b.alt });
+    else if (b.type === 'image_blob_ref' && b.blob_path) out.images.push({ src: b.blob_path }); // WorkBuddy
+    else if (b.type === 'local_image') out.images.push({ src: b.path }); // Codex
+    else if (b.type === 'image' && b.attachment) out.images.push({ src: `dsh:${b.attachment.attachmentId}`, alt: b.attachment.name }); // DeepSeek Harness
+    else if (b.type === 'image' && (b.url || b.path || b.image_url)) out.images.push({ src: b.url || b.path || b.image_url, alt: b.alt });
     else if (isImage(b.inlineData?.mimeType)) out.images.push({ src: `data:${b.inlineData.mimeType};base64,${b.inlineData.data}` }); // Gemini
-    else if (['document', 'file', 'input_file'].includes(b.type)) out.files.push(b.title || b.filename || b.file?.filename || '附件');
-    else if (TOOL_USE.test(b.type)) out.toolUse = true;
+    else if (['document', 'file', 'input_file'].includes(b.type)) out.files.push(b.title || b.filename || b.file?.filename || b.attachment?.name || '附件');
+    else if (TOOL_USE.test(b.type) || b.type === 'tool-call') out.toolUse = true;
   }
   out.images = out.images.filter((i) => i.src);
   return out;
@@ -75,15 +78,91 @@ function fromAntigravity(rows) {
   }).filter(Boolean);
 }
 
-/** OpenAI / Anthropic 消息数组，以及 Claude Code、Codex 一类每行一条的会话记录 */
+const isCodex = (rows) => rows.some((r) => r?.payload && /^(session_meta|event_msg|response_item)$/.test(r.type));
+
+/** Codex 桌面版会在用户的话前面附上文件清单、浏览器页面、引用的对话，用户自己写的在 My request 后面 */
+function codexRequest(text) {
+  const cut = /^\s*(# Files mentioned by the user:|# In app browser:|<in-app-browser-context|## Referenced ChatGPT|# Context from my IDE)/.test(text) && /^## My request(?: for Codex)?:[ \t]*\n?/m.exec(text);
+  if (!cut) return { text, files: [] };
+  const head = text.slice(0, cut.index);
+  const files = [...head.matchAll(/^## (.+?): ((?:[A-Za-z]:[\\/]|\/|~).*)$/gm)].map(([, name, path]) => ({ path, name: /pasted-text[^\\/]*\.txt$/.test(path) ? `粘贴的文本“${[...name].slice(0, 30).join('')}”` : name }));
+  for (const [, title] of head.matchAll(/^\{.*?"title":("(?:[^"\\]|\\.)*")/gm)) files.push({ name: `引用的 ChatGPT 对话“${JSON.parse(title)}”` });
+  return { text: text.slice(cut.index + cut[0].length), files };
+}
+
+/**
+ * ::code-comment{…} 在 Codex 里显示成批注卡片，改写成普通段落；其他 ::指令 是界面按钮，去掉。
+ * :::writing{…} 和收尾的 ::: 是写作卡片的边框，只去边框，留下里面的内容和邮件主题。
+ */
+const codexAnswer = (text) => text.replace(/^:::[a-z-]*(?:\{(.*)\})?[ \t]*$/gm, (_, attrs = '') => { const m = /subject="([^"]*)"/.exec(attrs); return m ? `主题：${m[1]}\n` : ''; }).replace(/^::([a-z-]+)\{(.*)\}[ \t]*$/gm, (_, name, body) => {
+  if (name !== 'code-comment') return '';
+  const a = Object.fromEntries([...body.matchAll(/(\w+)=(?:"((?:[^"\\]|\\(?!")|\\")*)"|(\S+))/g)].map((m) => [m[1], (m[2] ?? m[3]).replace(/\\"/g, '"')]));
+  return `- **${a.title ?? '批注'}** ${a.body ?? ''}${a.file ? `（${baseName(a.file)}${a.start ? ` 第 ${a.start} 行` : ''}）` : ''}`;
+});
+
+const CODEX_WORK = /^(CommandExecution|FileChange|McpToolCall|DynamicToolCall|WebSearch|Extension|ImageView)$/;
+
+/** Codex 的 rollout 记录。同一句话会记两遍：界面事件和发给模型的内容，优先用界面事件，里面没有掺系统说明 */
+function fromCodex(rows) {
+  const items = rows.filter((r) => r?.type === 'event_msg' && r.payload?.item);
+  const legacy = rows.filter((r) => r?.type === 'event_msg' && /^(user|agent)_message$/.test(r.payload?.type));
+  const messages = [];
+  // 粘贴的截图记的是临时文件，过期会被清掉；发给模型的那份内嵌在日志里，数量对得上就拿来兜底
+  const inline = rows.filter((r) => r?.type === 'response_item' && r.payload?.role === 'user').flatMap((r) => readContent(r.payload.content).images.map((i) => i.src));
+  const pasted = [];
+  const same = (p) => String(p).replace(/^file:\/\/\/?/, '').replace(/\\/g, '/').toLowerCase();
+  const user = (content, time) => {
+    const { text, files } = codexRequest(content.texts.join('\n\n'));
+    const shown = new Set(content.images.map((i) => same(i.src)));
+    pasted.push(...content.images);
+    messages.push(build('user', { texts: [text], images: content.images, files: files.filter((f) => !shown.has(same(f.path))).map((f) => f.name) }, { time }));
+  };
+  const agent = (text, time, phase) => messages.push(build('assistant', { texts: [codexAnswer(text)] }, { time, note: phase === 'commentary', phase }));
+  if (items.some((r) => r.payload.item.type === 'UserMessage')) {
+    for (const { timestamp, payload: { item } } of items) {
+      if (item.type === 'UserMessage') user(readContent(item.content), timestamp);
+      else if (item.type === 'AgentMessage') agent(readContent(item.content).texts.join('\n\n'), timestamp, item.phase);
+      else if (item.type === 'Plan') agent(item.text ?? '', timestamp, 'final_answer');
+      else if (item.type === 'ImageGeneration' && item.saved_path) agent(`![生成的图片](<${item.saved_path}>)`, timestamp, 'final_answer');
+      // 旧版本没有 phase：后面又去干活了，说明前面只是过程说明
+      else if (CODEX_WORK.test(item.type)) for (let i = messages.length - 1; i >= 0 && messages[i]?.role !== 'user'; i--) if (messages[i] && !messages[i].phase) messages[i].note = true;
+    }
+  } else if (legacy.some((r) => r.payload.type === 'user_message')) {
+    for (const { timestamp, payload: p } of rows.filter((r) => r?.payload)) {
+      if (p.type === 'user_message') user({ texts: [p.message ?? ''], images: [...(p.images || []), ...(p.local_images || [])].map((src) => ({ src })) }, timestamp);
+      else if (p.type === 'agent_message') agent(p.message ?? '', timestamp, p.phase);
+      else if (TOOL_USE.test(p.type)) for (let i = messages.length - 1; i >= 0 && messages[i]?.role !== 'user'; i--) if (messages[i] && !messages[i].phase) messages[i].note = true;
+    }
+  } else return fromRecords(rows.filter((r) => !/^# AGENTS\.md instructions/.test(r.payload?.content?.[0]?.text ?? '')));
+  if (inline.length === pasted.length) pasted.forEach((image, i) => { image.fallback = inline[i]; });
+  return messages.filter(Boolean).map(({ phase, ...m }) => m);
+}
+
+const isDsh = (rows) => rows.some((r) => r?.type === 'user/message' && r.data);
+
+/** DeepSeek Harness 的事件记录。注入的说明、压缩摘要也是 user/message，来源写的不是 user */
+function fromDsh(rows) {
+  return rows.map((r) => {
+    if (r?.type === 'user/message' && (r.data.source?.kind ?? 'user') === 'user') return build('user', readContent(r.data.content), { time: r.time });
+    if (r?.type === 'assistant/message') { const c = readContent(r.data.message?.content); return build('assistant', c, { time: r.time, note: c.toolUse }); }
+    return null;
+  }).filter(Boolean);
+}
+
+/** WorkBuddy / CodeBuddy：用户原话在 user_query 里，@"路径" 在界面上显示成文件名 */
+const buddyRequest = (text) => ([...text.matchAll(/<user_query>([\s\S]*?)<\/user_query>/g)].at(-1)?.[1] ?? text)
+  .replace(/@(?:skill:)?"([^"\n]+)"/g, (_, p) => `@${p.replace(/[\\/]+$/, '').split(/[\\/]+/).pop()}`).replace(/@skill:(?=\S)/g, '@');
+
+/** OpenAI / Anthropic 消息数组，以及 Claude Code、WorkBuddy 一类每行一条的会话记录 */
 function fromRecords(rows) {
   const messages = [];
   for (const raw of rows) {
     const m = raw?.message ?? raw?.payload ?? raw;
-    if (!m || raw?.isMeta || raw?.isSidechain || raw?.isCompactSummary) continue; // 自动压缩时写的摘要不是用户说的话
+    if (!m || raw?.isMeta || raw?.isSidechain || raw?.isCompactSummary || raw?.providerData?.isMeta) continue; // 自动压缩时写的摘要不是用户说的话
     const role = ROLES[String(m.role ?? '').toLowerCase()];
     const content = readContent(m.content ?? m.parts ?? m.text);
     if (role) {
+      if (role === 'user' && raw.providerData) content.texts = content.texts.map(buddyRequest);
       if (Array.isArray(m.images)) content.images.push(...m.images.map((i) => (typeof i === 'string' ? { src: i } : i)));
       const msg = build(role, content, { time: raw.timestamp ?? raw.created_at ?? m.time, ...(m.note && { note: true }), ...(Array.isArray(m.quotes) && { quotes: m.quotes }) });
       if (msg) messages.push(msg);
@@ -140,11 +219,12 @@ export function parseConversation(input) {
   }
   const list = Array.isArray(data) ? data : Array.isArray(data?.messages) ? data.messages : [data];
   const antigravity = isAntigravity(list);
-  const messages = antigravity ? fromAntigravity(list) : fromRecords(list);
+  const messages = antigravity ? fromAntigravity(list) : isCodex(list) ? fromCodex(list) : isDsh(list) ? fromDsh(list) : fromRecords(list);
   if (!messages.length) throw new Error('没有找到对话消息：每条需要有 role（user / assistant）和 content');
   // 第一步的编号不是 0，或 Claude Code 日志一上来就是回答，说明日志本身就缺了开头
   const missingStart = antigravity ? Math.min(...list.map((r) => r.step_index)) > 0 : messages[0].role === 'assistant' && list.some((r) => r?.uuid);
-  return { title: Array.isArray(data) ? undefined : data.title, messages, missingStart };
+  const named = Array.isArray(data) ? list.findLast((r) => (r?.type === 'ai-title' && r.aiTitle) || (r?.type === 'session/title' && r.data?.title)) : null;
+  return { title: Array.isArray(data) ? named?.aiTitle ?? named?.data.title : data.title, messages, missingStart };
 }
 
 /** 一问一答算一轮；用户连发的几条合并到同一轮 */

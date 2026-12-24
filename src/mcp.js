@@ -3,14 +3,14 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
 import { describeRounds, exportDocx, openSource } from './save.js';
-import { listConversations } from './antigravity.js';
+import { AGENT_NAMES, describeConversations, parseSpec } from './sessions.js';
 import { VERSION } from './version.js';
 
 export async function startServer() {
 const server = new McpServer({ name: 'chat2word', version: VERSION });
 
 const source = {
-  conversation: z.string().optional().describe('Antigravity only. "latest": the current conversation. "previous": the one the user was in before this one; use it when this conversation was opened just to export another. Otherwise an id or id prefix from list_conversations.'),
+  conversation: z.string().optional().describe('A conversation saved on this computer, written "<agent>:<which>", e.g. "codex:latest"; <agent> is the app you are running in: antigravity (default when omitted), codex, claude, workbuddy or dsh (DeepSeek Harness). "latest": the current conversation. "previous": the one the user was in before this one; use it when this conversation was opened just to export another. Otherwise an id or id prefix from list_conversations.'),
   path: z.string().optional().describe('Absolute path to a conversation file: JSON messages, a JSONL session log, a "User:/AI:" transcript, or plain Markdown'),
   messages: z.array(z.object({ role: z.enum(['user', 'assistant']), content: z.string() })).optional().describe('The conversation itself. Only when no log file exists: repeating a long conversation here is slow and may alter the text.'),
   markdown: z.string().optional().describe('A single Markdown document'),
@@ -19,7 +19,7 @@ const source = {
 
 async function load({ conversation, path, messages, markdown }) {
   if ([conversation, path, messages, markdown].filter((x) => x !== undefined).length !== 1) throw new Error('conversation、path、messages、markdown 四选一');
-  if (conversation !== undefined) return openSource(`antigravity:${conversation}`);
+  if (conversation !== undefined) return openSource(parseSpec(conversation) ? conversation : `antigravity:${conversation}`);
   if (path !== undefined) return openSource(path);
   return { text: messages ?? [{ role: 'assistant', content: markdown }], baseDir: process.cwd() };
 }
@@ -30,9 +30,9 @@ const reply = (fn) => async (args) => {
 const readOnly = { readOnlyHint: true };
 
 server.registerTool('list_conversations', {
-  title: '列出 Antigravity 对话', description: 'List recent Antigravity conversations on this computer (id, time, number of rounds, first question).',
-  inputSchema: { limit: z.number().int().min(1).max(50).default(10) }, annotations: readOnly,
-}, reply(async ({ limit }) => (await listConversations(limit)).map((c) => `${c.id}  ${c.time.toLocaleString('sv').slice(0, 16)}  ${c.rounds} 问  ${c.first}`).join('\n')));
+  title: '列出本机的对话', description: 'List recent conversations of one agent on this computer (id, time, number of rounds, first question).',
+  inputSchema: { agent: z.enum(AGENT_NAMES).default('antigravity'), limit: z.number().int().min(1).max(50).default(10) }, annotations: readOnly,
+}, reply(({ agent, limit }) => describeConversations(agent, limit)));
 
 server.registerTool('list_rounds', {
   title: '列出每次问答', description: 'List the rounds of a conversation with their automatic titles. One round = one user message plus the reply to it. Shows each question and what its reply covers, which is enough to write titles and group the rounds into tasks: do not read the log or write scripts to get more, every extra step re-reads the whole conversation.',

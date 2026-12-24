@@ -17,12 +17,17 @@ description: 成章：把当前或以往的 AI 对话导出成 Word（.docx）�
 
     node "<程序>" list <对话>
 
-`<对话>` 这样填（MCP 里填 `conversation`，不带 `antigravity:`）：
+`<对话>` 写成 `<agent>:<哪一段>`（MCP 里填 `conversation`）。
 
-- Antigravity，导出当前这段对话：`antigravity:latest`。
-- Antigravity，用户新开了对话来导出“上一个对话”：`antigravity:previous`。
-- Antigravity，用户说了是哪段对话：先运行 `node "<程序>" antigravity`（MCP 是 `list_conversations`）找到编号，填 `antigravity:<编号>`。
-- 其他 agent：填会话记录文件的绝对路径（MCP 里填 `path`）。Claude Code 在 `~/.claude/projects/`，Codex 在 `~/.codex/sessions/`，都是 `.jsonl`，按修改时间找。
+`<agent>` 是你现在所在的软件：`antigravity`、`codex`、`claude`（Claude Code）、`workbuddy`（WorkBuddy、CodeBuddy）或 `dsh`（DeepSeek Harness）。用户点名要导另一个软件里的对话，就写那一个。
+
+`<哪一段>`：
+
+- 当前这段对话：`latest`，例如 `codex:latest`。
+- 用户新开了对话来导出“上一个对话”：`previous`，例如 `codex:previous`。
+- 用户说了是哪段对话：先运行 `node "<程序>" <agent>`（MCP 是 `list_conversations`）找到编号，再写编号，例如 `codex:019b4f2a-0001`。
+
+不是上面这些软件，就填会话记录文件的绝对路径（MCP 里填 `path`）。
 
 ## 2. 拟标题、分任务
 

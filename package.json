@@ -1,17 +1,21 @@
 {
   "name": "chat2word",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "成章：把 AI agent 的对话导出成排版好的 Word：按任务分组、可跳转目录、原图、可编辑公式",
   "license": "MIT",
   "type": "module",
   "keywords": [
+    "codex",
     "antigravity",
+    "claude-code",
+    "workbuddy",
+    "deepseek-harness",
+    "agent-skills",
     "mcp",
     "docx",
     "word",
     "export",
-    "conversation",
-    "claude-code"
+    "conversation"
   ],
   "bin": {
     "chat2word": "skills/chat2word/scripts/chat2word.mjs"

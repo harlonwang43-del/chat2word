@@ -34,9 +34,16 @@ npx skills add harlonwang43-del/chat2word -g
 
 | agent | 目前的情况 |
 |---|---|
-| **Antigravity** | 测得最多，能自己找到“当前对话”和“上一个对话” |
+| **Antigravity** | 测得最多，几十段真实对话都导过 |
+| **Codex**（桌面版、命令行） | 用 30 段真实对话测过，粘贴的截图也能放进去 |
 | **Claude Code** | 能用，真实对话还测得不多 |
-| **Codex** | 按公开格式做了支持，还没用真实对话测过，很想听听你的反馈 |
+| **WorkBuddy、CodeBuddy** | 用少量真实对话测过，安装方法见下面 |
+| **DeepSeek Harness** | 用它官方程序生成的记录测过，还没用真实对话测过，很想听听你的反馈 |
+
+它们都能自己找到“当前对话”和“上一个对话”，不用你去翻文件。
+
+- **DeepSeek Harness** 会读 `~/.agents/skills`，装给 Codex 的那一份它也能用。
+- **WorkBuddy** 不在安装命令的列表里。下载这个仓库，把 `skills/chat2word` 整个文件夹复制到 `~/.workbuddy/skills/` 就行。
 
 <details>
 <summary>没有 git、Node.js 版本不够，或者命令连不上？（Antigravity 用户看这里）</summary>
@@ -62,12 +69,12 @@ node chat2word.mjs setup
 
 > **为什么要新开对话？** AI 每走一步，都会把当前对话从头重读一遍。对话很长的时候，直接在里面导出，额度大多花在重读上，新开一个能省下不少。
 
-一点额度都不想花，也有办法：从 [Releases](https://github.com/harlonwang43-del/chat2word/releases/latest) 下载 `chat2word.mjs`，自己在命令行里导。标题会自动取，只是不分任务。
+一点额度都不想花，也有办法：从 [Releases](https://github.com/harlonwang43-del/chat2word/releases/latest) 下载 `chat2word.mjs`，自己在命令行里导。标题会自动取，只是不分任务。`codex` 可以换成 `antigravity`、`claude`、`workbuddy` 或 `dsh`（DeepSeek Harness）。
 
 ```bash
-node chat2word.mjs antigravity                              # 看看最近有哪些 Antigravity 对话
-node chat2word.mjs antigravity:latest -o 今天的工作.docx      # 导出最近一段
-node chat2word.mjs 会话记录.jsonl -o 今天的工作.docx          # 导出某个记录文件
+node chat2word.mjs codex                              # 看看最近有哪些 Codex 对话
+node chat2word.mjs codex:latest -o 今天的工作.docx      # 导出最近一段
+node chat2word.mjs 会话记录.jsonl -o 今天的工作.docx    # 导出某个记录文件
 ```
 
 ## 选一个喜欢的样子
@@ -100,6 +107,8 @@ node chat2word.mjs 会话记录.jsonl -o 今天的工作.docx          # 导出�
 **发给别人之前要检查什么？** 对话里有的，文档里都会有，包括你随口说的话和提到的文件路径。发出去之前，记得自己翻一遍。
 
 **提示“原始记录缺少开头”？** 有些对话的日志本身就没存下前面的部分，这个没法补，只能在文档里注明。
+
+**提示要 Node.js 22.15 以上？** Codex 和 DeepSeek Harness 的记录是压缩过的，读它需要新一点的 Node.js，升级一下就好。
 
 **提示没装图片组件？** 压缩图片、转换 webp 要用到它。让 AI 运行 `image-tool` 装上就好，不装也不影响别的功能。
 
@@ -141,7 +150,7 @@ src/math.js          LaTeX → Word 公式
 src/style.js         文档风格
 src/layout.js        版式、标题、目录、分页
 src/docx.js          内容块 → .docx
-src/antigravity.js   查找本机的 Antigravity 对话
+src/sessions.js      查找本机各家 agent 的对话
 src/mcp.js           MCP 服务
 src/setup.js         单文件的安装和卸载
 skills/chat2word/    给 agent 的说明和打包好的程序
@@ -152,4 +161,4 @@ skills/chat2word/    给 agent 的说明和打包好的程序
 
 [MIT](LICENSE)，随便用，随便改。打包进来的第三方代码见 [THIRD-PARTY-NOTICES](skills/chat2word/scripts/THIRD-PARTY-NOTICES.txt)。
 
-成章是独立的个人项目，与 Google、Anthropic、OpenAI、Microsoft、金山办公没有关系，文中的产品名归各自的所有者。
+成章是独立的个人项目，与 Google、Anthropic、OpenAI、腾讯、DeepSeek、Microsoft、金山办公没有关系，文中的产品名归各自的所有者。

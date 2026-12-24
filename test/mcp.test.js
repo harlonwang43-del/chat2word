@@ -38,7 +38,7 @@ test('通过 MCP 列轮次、导出、拒绝覆盖', async (t) => {
   assert.equal((await call('export_to_word', { markdown: '# 合并稿', output_path: out, overwrite: true })).isError, false);
   assert.equal((await call('export_to_word', { output_path: out })).isError, true);
 
-  assert.match((await call('list_conversations', {})).text, /1234-abcd.*2 问.*第一个问题/);
+  assert.match((await call('list_conversations', {})).text, /1234-abc.*2 问.*第一个问题/);
   assert.match((await call('list_rounds', { conversation: 'latest' })).text, /1\. 第一个问题 → 回答一\n2\. 把对话导成 Word（未完成）/);
   const own = await call('export_to_word', { conversation: 'latest', output_path: path.join(dir, 'b.docx'), titles: { 1: '自拟标题' }, tasks: { 1: '一个任务' }, side: { 1: 'question' } });
   assert.equal(own.isError, false, own.text);

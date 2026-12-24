@@ -7,7 +7,7 @@ body:
     validations: { required: true }
   - type: input
     id: env
-    attributes: { label: 环境, placeholder: "Windows 11 / Antigravity 2.41 / WPS / chat2word 0.5.0" }
+    attributes: { label: 环境, placeholder: "Windows 11 / Codex / WPS / chat2word 0.6.0" }
   - type: textarea
     id: sample
     attributes: { label: 能重现问题的一小段原文（可选）, render: markdown }

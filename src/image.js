@@ -59,9 +59,11 @@ export const WORD_TYPES = new Set(['png', 'jpg', 'gif', 'bmp']);
  */
 export async function loadImages(sources, { read, convert } = {}) {
   const images = new Map();
-  for (const src of new Set(sources)) {
+  for (const { src, fallback } of sources) {
+    if (images.has(src)) continue;
     try {
-      let data = /^data:/i.test(src) ? decodeDataUri(src) : read ? await read(src) : (() => { throw new Error('这里没有读取图片的途径'); })();
+      const open = async (from) => (/^data:/i.test(from) ? decodeDataUri(from) : read ? read(from) : Promise.reject(new Error('这里没有读取图片的途径')));
+      let data = await open(src).catch((err) => { if (!fallback) throw err; return open(fallback); }); // 原图没了就用日志里内嵌的那份
       if (!inspectImage(data)) throw new Error('不是图片文件');
       if (convert) data = await convert(data);
       const info = inspectImage(data);

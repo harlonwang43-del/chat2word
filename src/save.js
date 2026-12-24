@@ -1,8 +1,8 @@
 // 命令行和 MCP 共用：读对话、导出、写文件、报告结果
-import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { mkdir, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { chatToWord, listRounds } from './index.js';
-import { openConversation } from './antigravity.js';
+import { agentOfFile, openConversation, parseSpec, readLog, workingDir } from './sessions.js';
 import { createImageConverter, createImageReader } from './node-images.js';
 
 /** 给 AI 拟标题、分任务用的清单：每问一行，带回答要点 */
@@ -12,14 +12,14 @@ export function describeRounds(input, opts) {
   return [...lines, ...(missingStart ? ['（日志本身缺少开头，更早的内容读不到，导出时会注明）'] : [])].join('\n');
 }
 
-/** “antigravity:latest”“antigravity:编号”或普通文件路径 → { text, baseDir } */
+/** “antigravity:latest”“codex:编号”或普通文件路径 → { text, baseDir } */
 export async function openSource(spec) {
-  const m = /^antigravity(?::(.+))?$/i.exec(spec);
-  if (m) { const c = await openConversation(m[1] ?? 'latest'); return { text: c.text, baseDir: c.dir, live: true, aiName: 'Antigravity' }; }
-  // Claude Code、Codex 的日志如果刚写过，就是正在进行的对话，末尾没答完的一问不算
-  const agent = /[\\/]\.(claude|codex)[\\/].*\.jsonl$/i.exec(path.resolve(spec))?.[1].toLowerCase();
-  const live = !!agent && Date.now() - (await stat(spec)).mtimeMs < 10 * 60 * 1000;
-  return { text: await readFile(spec, 'utf8'), baseDir: path.dirname(path.resolve(spec)), live, ...(agent && { aiName: agent === 'claude' ? 'Claude' : 'Codex' }) };
+  const from = parseSpec(spec);
+  if (from) { const c = await openConversation(from.agent, from.which); return { text: c.text, baseDir: c.dir, live: true, aiName: c.name }; }
+  // 直接给了记录文件：如果刚写过，就是正在进行的对话，末尾没答完的一问不算
+  const text = await readLog(spec); const aiName = agentOfFile(spec);
+  const live = !!aiName && Date.now() - (await stat(spec)).mtimeMs < 10 * 60 * 1000;
+  return { text, baseDir: (aiName && workingDir(text)) || path.dirname(path.resolve(spec)), live, ...(aiName && { aiName }) };
 }
 
 /** images：original 原图 | compact 压缩 | none 不放 */

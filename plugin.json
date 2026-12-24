@@ -1,7 +1,7 @@
 {
   "name": "chat2word",
   "displayName": "成章",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "把 AI 对话导出成能直接交出去的 Word：按任务分组，带目录、原图和可编辑公式。Export agent conversations to Word.",
   "author": {
     "name": "chat2word contributors"
