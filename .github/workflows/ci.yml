@@ -21,3 +21,11 @@ jobs:
       - name: 确认打包好的文件是最新的
         if: matrix.os == 'ubuntu-latest'
         run: git diff --exit-code -- skills
+      - name: 按 README 的方式装一遍再导出
+        shell: bash
+        run: |
+          npx -y skills@1.12.2 add . -g -y -a antigravity claude-code codex --no-telemetry
+          for d in .agents .claude .gemini/config; do
+            echo "== $d"
+            node "$HOME/$d/skills/chat2word/scripts/chat2word.mjs" samples/实验报告示例/对话.json --outline samples/实验报告示例/标题.json -o "$RUNNER_TEMP/$(basename "$d").docx"
+          done
